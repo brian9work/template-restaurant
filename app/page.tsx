@@ -1,65 +1,207 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState, useCallback } from "react";
+import Sidebar from "./components/Sidebar";
+import MenuSection from "./components/MenuSection";
+import OrdersSection from "./components/OrdersSection";
+import ExpensesSection from "./components/ExpensesSection";
+import OrderCart from "./components/OrderCart";
+import { menuItems, initialOrders, initialExpenses } from "./data";
+import {
+  MenuItem,
+  Order,
+  OrderItem,
+  OrderStatus,
+  Expense,
+} from "./types";
+
+type ActiveSection = "menu" | "orders" | "expenses";
 
 export default function Home() {
+  const [activeSection, setActiveSection] = useState<ActiveSection>("menu");
+  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+
+  // Cart state
+  const [cartItems, setCartItems] = useState<OrderItem[]>([]);
+  const [tableNumber, setTableNumber] = useState(1);
+  const [orderCounter, setOrderCounter] = useState(6);
+
+  // Toast state
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
+
+  const showToast = useCallback((message: string, type: "success" | "error" | "info" = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  // Menu handlers
+  const handleAddToCart = useCallback(
+    (item: MenuItem, quantity: number) => {
+      setCartItems((prev) => {
+        const existing = prev.find((ci) => ci.menuItem.id === item.id);
+        if (existing) {
+          return prev.map((ci) =>
+            ci.menuItem.id === item.id
+              ? { ...ci, quantity: ci.quantity + quantity }
+              : ci
+          );
+        }
+        return [...prev, { menuItem: item, quantity }];
+      });
+      showToast(`${item.name} x${quantity} agregado a la orden`, "success");
+    },
+    [showToast]
+  );
+
+  const handleCartQuantityChange = useCallback(
+    (itemId: string, quantity: number) => {
+      setCartItems((prev) =>
+        prev.map((ci) =>
+          ci.menuItem.id === itemId ? { ...ci, quantity } : ci
+        )
+      );
+    },
+    []
+  );
+
+  const handleRemoveFromCart = useCallback(
+    (itemId: string) => {
+      setCartItems((prev) => prev.filter((ci) => ci.menuItem.id !== itemId));
+    },
+    []
+  );
+
+  const handleClearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
+
+  const handlePlaceOrder = useCallback(() => {
+    if (cartItems.length === 0) return;
+
+    const total = cartItems.reduce(
+      (acc, item) => acc + item.menuItem.price * item.quantity,
+      0
+    );
+
+    const newOrder: Order = {
+      id: `ORD-${String(orderCounter).padStart(3, "0")}`,
+      tableNumber,
+      items: [...cartItems],
+      status: "Pendiente",
+      createdAt: new Date(),
+      total,
+      customerName: `Mesa ${tableNumber}`,
+    };
+
+    setOrders((prev) => [newOrder, ...prev]);
+    setCartItems([]);
+    setOrderCounter((prev) => prev + 1);
+    showToast(`Orden ${newOrder.id} creada exitosamente para Mesa ${tableNumber}`, "success");
+  }, [cartItems, tableNumber, orderCounter, showToast]);
+
+  // Order handlers
+  const handleUpdateOrderStatus = useCallback(
+    (orderId: string, newStatus: OrderStatus) => {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+      );
+      showToast(`Orden ${orderId} actualizada a: ${newStatus}`, "info");
+    },
+    [showToast]
+  );
+
+  const handleDeleteOrder = useCallback(
+    (orderId: string) => {
+      setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      showToast(`Orden ${orderId} eliminada`, "error");
+    },
+    [showToast]
+  );
+
+  // Expense handlers
+  const handleAddExpense = useCallback(
+    (expense: Omit<Expense, "id">) => {
+      const newExpense: Expense = {
+        ...expense,
+        id: `EXP-${String(expenses.length + 1).padStart(3, "0")}`,
+      };
+      setExpenses((prev) => [newExpense, ...prev]);
+      showToast("Gasto registrado exitosamente", "success");
+    },
+    [expenses.length, showToast]
+  );
+
+  const handleDeleteExpense = useCallback(
+    (expenseId: string) => {
+      setExpenses((prev) => prev.filter((e) => e.id !== expenseId));
+      showToast("Gasto eliminado", "error");
+    },
+    [showToast]
+  );
+
+  const pendingOrders = orders.filter(
+    (o) => o.status !== "Entregado" && o.status !== "Cancelado"
+  ).length;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="app-layout">
+      <Sidebar
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        ordersCount={pendingOrders}
+      />
+
+      <main className="main-content">
+        <div className={`section-container ${activeSection === "menu" ? "with-cart" : ""}`}>
+          {activeSection === "menu" && (
+            <>
+              <div className="menu-main">
+                <MenuSection
+                  menuItems={menuItems}
+                  onAddToOrder={handleAddToCart}
+                />
+              </div>
+              <OrderCart
+                items={cartItems}
+                tableNumber={tableNumber}
+                onUpdateQuantity={handleCartQuantityChange}
+                onRemoveItem={handleRemoveFromCart}
+                onTableChange={setTableNumber}
+                onPlaceOrder={handlePlaceOrder}
+                onClearCart={handleClearCart}
+              />
+            </>
+          )}
+          {activeSection === "orders" && (
+            <OrdersSection
+              orders={orders}
+              onUpdateStatus={handleUpdateOrderStatus}
+              onDeleteOrder={handleDeleteOrder}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          )}
+          {activeSection === "expenses" && (
+            <ExpensesSection
+              expenses={expenses}
+              orders={orders}
+              onAddExpense={handleAddExpense}
+              onDeleteExpense={handleDeleteExpense}
+            />
+          )}
         </div>
       </main>
+
+      {/* Toast notification */}
+      {toast && (
+        <div className={`toast toast-${toast.type}`}>
+          <span className="toast-icon">
+            {toast.type === "success" && "✓"}
+            {toast.type === "error" && "✕"}
+            {toast.type === "info" && "ℹ"}
+          </span>
+          {toast.message}
+        </div>
+      )}
     </div>
   );
 }

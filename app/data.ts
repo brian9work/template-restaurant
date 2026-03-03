@@ -1,0 +1,251 @@
+import { MenuItem, Order, Expense } from "./types";
+
+export const menuItems: MenuItem[] = [
+   // Entradas
+   {
+      id: "e1",
+      name: "Bruschetta Clásica",
+      description: "Pan tostado con tomate fresco, albahaca, ajo y aceite de oliva extra virgen",
+      price: 120,
+      category: "Entradas",
+      image: "/salad.png",
+      available: true,
+   },
+   {
+      id: "e2",
+      name: "Sopa del Día",
+      description: "Crema preparada con ingredientes frescos de temporada, acompañada de crutones",
+      price: 95,
+      category: "Entradas",
+      image: "/pasta.png",
+      available: true,
+   },
+
+   // Platos Fuertes
+   {
+      id: "pf1",
+      name: "Ribeye a la Parrilla",
+      description: "Corte premium de 350g con mantequilla de hierbas, vegetales rostizados y puré de papa",
+      price: 450,
+      category: "Platos Fuertes",
+      image: "/steak.png",
+      available: true,
+   },
+   {
+      id: "pf2",
+      name: "Salmón al Limón",
+      description: "Filete de salmón sellado con salsa de mantequilla al limón, espárragos y arroz",
+      price: 380,
+      category: "Platos Fuertes",
+      image: "/salmon.png",
+      available: true,
+   },
+   {
+      id: "pf3",
+      name: "Hamburguesa Gourmet",
+      description: "Carne Angus 200g, queso gruyère, lechuga, tomate y salsa especial de la casa",
+      price: 220,
+      category: "Platos Fuertes",
+      image: "/burger.png",
+      available: true,
+   },
+   {
+      id: "pf4",
+      name: "Pasta Carbonara",
+      description: "Fettuccine fresco con salsa cremosa de huevo, panceta crujiente y parmesano",
+      price: 195,
+      category: "Platos Fuertes",
+      image: "/pasta.png",
+      available: true,
+   },
+
+   // Ensaladas
+   {
+      id: "en1",
+      name: "Ensalada César",
+      description: "Lechuga romana, crutones, parmesano rallado y aderezo César artesanal con pollo grillado",
+      price: 165,
+      category: "Ensaladas",
+      image: "/salad.png",
+      available: true,
+   },
+   {
+      id: "en2",
+      name: "Ensalada Mediterránea",
+      description: "Mix de lechugas, aceitunas kalamata, queso feta, pepino, tomate cherry y vinagreta",
+      price: 145,
+      category: "Ensaladas",
+      image: "/salad.png",
+      available: true,
+   },
+
+   // Postres
+   {
+      id: "po1",
+      name: "Volcán de Chocolate",
+      description: "Bizcocho de chocolate relleno de ganache fundido con helado de vainilla y frutos rojos",
+      price: 135,
+      category: "Postres",
+      image: "/dessert.png",
+      available: true,
+   },
+   {
+      id: "po2",
+      name: "Tiramisú Clásico",
+      description: "Capas de bizcocho de café, crema mascarpone y cacao en polvo",
+      price: 120,
+      category: "Postres",
+      image: "/dessert.png",
+      available: true,
+   },
+
+   // Bebidas
+   {
+      id: "b1",
+      name: "Limonada de la Casa",
+      description: "Limonada fresca con menta y un toque de jengibre",
+      price: 65,
+      category: "Bebidas",
+      image: "/salad.png",
+      available: true,
+   },
+   {
+      id: "b2",
+      name: "Café Americano",
+      description: "Café de grano selecto, tostado artesanal",
+      price: 55,
+      category: "Bebidas",
+      image: "/dessert.png",
+      available: true,
+   },
+];
+
+export const initialOrders: Order[] = [
+   {
+      id: "ORD-001",
+      tableNumber: 3,
+      items: [
+         { menuItem: menuItems[2], quantity: 2 },
+         { menuItem: menuItems[6], quantity: 1 },
+         { menuItem: menuItems[10], quantity: 2 },
+      ],
+      status: "En Preparación",
+      createdAt: new Date(2026, 2, 2, 14, 30),
+      total: 1195,
+      customerName: "Mesa 3",
+   },
+   {
+      id: "ORD-002",
+      tableNumber: 7,
+      items: [
+         { menuItem: menuItems[3], quantity: 1 },
+         { menuItem: menuItems[8], quantity: 2 },
+      ],
+      status: "Pendiente",
+      createdAt: new Date(2026, 2, 2, 15, 0),
+      total: 650,
+      customerName: "Mesa 7",
+   },
+   {
+      id: "ORD-003",
+      tableNumber: 1,
+      items: [
+         { menuItem: menuItems[4], quantity: 3 },
+         { menuItem: menuItems[9], quantity: 3 },
+         { menuItem: menuItems[11], quantity: 3 },
+      ],
+      status: "Listo",
+      createdAt: new Date(2026, 2, 2, 13, 15),
+      total: 1185,
+      customerName: "Mesa 1",
+   },
+   {
+      id: "ORD-004",
+      tableNumber: 5,
+      items: [
+         { menuItem: menuItems[5], quantity: 2 },
+         { menuItem: menuItems[0], quantity: 2 },
+      ],
+      status: "Entregado",
+      createdAt: new Date(2026, 2, 2, 12, 45),
+      total: 630,
+      customerName: "Mesa 5",
+   },
+   {
+      id: "ORD-005",
+      tableNumber: 10,
+      items: [
+         { menuItem: menuItems[2], quantity: 1 },
+         { menuItem: menuItems[8], quantity: 1 },
+      ],
+      status: "Cancelado",
+      createdAt: new Date(2026, 2, 2, 11, 30),
+      total: 585,
+      customerName: "Mesa 10",
+   },
+];
+
+export const initialExpenses: Expense[] = [
+   {
+      id: "EXP-001",
+      description: "Compra de vegetales frescos - Central de Abastos",
+      amount: 3500,
+      category: "Ingredientes",
+      date: new Date(2026, 2, 2),
+      notes: "Tomates, lechugas, cebollas, chiles",
+   },
+   {
+      id: "EXP-002",
+      description: "Nómina semanal - Cocina",
+      amount: 12000,
+      category: "Personal",
+      date: new Date(2026, 2, 1),
+      notes: "3 cocineros + 1 chef",
+   },
+   {
+      id: "EXP-003",
+      description: "Recibo de luz - Febrero",
+      amount: 4500,
+      category: "Servicios",
+      date: new Date(2026, 1, 28),
+   },
+   {
+      id: "EXP-004",
+      description: "Reparación de estufa industrial",
+      amount: 2800,
+      category: "Mantenimiento",
+      date: new Date(2026, 1, 25),
+      notes: "Cambio de quemador y válvula de gas",
+   },
+   {
+      id: "EXP-005",
+      description: "Compra de proteínas - Carnicería Premium",
+      amount: 8500,
+      category: "Ingredientes",
+      date: new Date(2026, 2, 2),
+      notes: "Res, salmón, pollo, panceta",
+   },
+   {
+      id: "EXP-006",
+      description: "Publicidad en redes sociales",
+      amount: 1500,
+      category: "Marketing",
+      date: new Date(2026, 2, 1),
+   },
+   {
+      id: "EXP-007",
+      description: "Nómina semanal - Meseros",
+      amount: 8000,
+      category: "Personal",
+      date: new Date(2026, 2, 1),
+      notes: "4 meseros",
+   },
+   {
+      id: "EXP-008",
+      description: "Compra de bebidas",
+      amount: 2200,
+      category: "Ingredientes",
+      date: new Date(2026, 2, 2),
+      notes: "Refrescos, jugos, café, leche",
+   },
+];
